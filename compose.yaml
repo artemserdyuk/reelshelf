@@ -1,0 +1,25 @@
+name: reelshelf-dev
+
+services:
+  db:
+    image: postgres:16
+
+    environment:
+      POSTGRES_USER: reelshelf
+      POSTGRES_PASSWORD: reelshelf_local_only
+      POSTGRES_DB: reelshelf
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "reelshelf", "-d", "reelshelf"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  pgdata:
