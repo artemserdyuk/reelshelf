@@ -46,3 +46,13 @@ One row records the state of one issued refresh token.
 
 EntryPage is built from the filtered entries and their total count.
 EntrySummary is calculated from the owner's entries.
+
+## Schema migrations
+
+Run `uv run --locked alembic upgrade head` from the repository root
+to apply pending migrations to the configured database.
+Use `uv run --locked alembic current` to see its applied revision.
+
+Migration files live in `migrations/versions/`. Review generated upgrade
+and downgrade operations before committing. Verify downgrades on a
+disposable database because dropping a table also removes its rows.
