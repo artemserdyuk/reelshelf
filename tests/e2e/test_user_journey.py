@@ -2,7 +2,7 @@ import os
 from collections.abc import Iterator
 from uuid import uuid4
 
-import httpx
+import httpx2 as httpx
 import pytest
 from fastapi.testclient import TestClient
 
