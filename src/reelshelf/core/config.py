@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     )
 
     environment: Literal["development", "test", "production"] = "development"
+    database_url: SecretStr
 
     jwt_secret: SecretStr = Field(
         min_length=32,

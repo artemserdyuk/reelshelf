@@ -22,6 +22,10 @@ def isolate_settings_environment(
             monkeypatch.delenv(name, raising=False)
 
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv(
+        "REELSHELF_DATABASE_URL",
+        "postgresql+asyncpg://test:test@127.0.0.1:1/reelshelf_test",
+    )
 
 
 @pytest.fixture
