@@ -1,8 +1,10 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status
+from starlette.responses import JSONResponse
 
 from reelshelf.api.dependencies import get_auth_service
+from reelshelf.api.error_handlers import error_response
 from reelshelf.domain.tokens import TokenPair
 from reelshelf.schemas.auth import (
     LoginRequest,
@@ -24,6 +26,15 @@ def token_response(pair: TokenPair, response: Response) -> TokenPairResponse:
     return TokenPairResponse(
         access_token=pair.access_token,
         refresh_token=pair.refresh_token,
+    )
+
+
+def invalid_refresh_response() -> JSONResponse:
+    return error_response(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        code="UNAUTHORIZED",
+        message="Invalid or expired refresh token.",
+        headers={"WWW-Authenticate": "Bearer"},
     )
 
 
@@ -70,8 +81,10 @@ async def refresh_tokens(
     body: RefreshRequest,
     response: Response,
     service: Annotated[AuthService, Depends(get_auth_service)],
-) -> TokenPairResponse:
+) -> TokenPairResponse | JSONResponse:
     pair = await service.refresh(body.refresh_token.get_secret_value())
+    if pair is None:
+        return invalid_refresh_response()
     return token_response(pair, response)
 
 
@@ -85,5 +98,7 @@ async def logout_user(
     body: RefreshRequest,
     service: Annotated[AuthService, Depends(get_auth_service)],
 ) -> Response:
-    await service.logout(body.refresh_token.get_secret_value())
+    revoked = await service.logout(body.refresh_token.get_secret_value())
+    if not revoked:
+        return invalid_refresh_response()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

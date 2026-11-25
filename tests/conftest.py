@@ -7,10 +7,18 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from reelshelf.api.dependencies import get_entry_repository, get_user_repository
+from reelshelf.api.dependencies import (
+    get_entry_repository,
+    get_refresh_session_repository,
+    get_user_repository,
+)
 from reelshelf.bootstrap import Container
 from reelshelf.core.config import Settings
-from reelshelf.domain.repositories import EntryRepository, UserRepository
+from reelshelf.domain.repositories import (
+    EntryRepository,
+    RefreshSessionRepository,
+    UserRepository,
+)
 from reelshelf.main import create_app
 
 
@@ -51,9 +59,15 @@ def app(settings: Settings) -> FastAPI:
     def test_entries() -> EntryRepository:
         return container.entries
 
+    def test_refresh_sessions() -> RefreshSessionRepository:
+        return container.refresh_sessions
+
     # Reuse the same stores that existing API tests seed and inspect.
     application.dependency_overrides[get_user_repository] = test_users
     application.dependency_overrides[get_entry_repository] = test_entries
+    application.dependency_overrides[get_refresh_session_repository] = (
+        test_refresh_sessions
+    )
     return application
 
 

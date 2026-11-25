@@ -85,7 +85,7 @@ class AuthService:
         await self._sessions.add(session)
         return pair
 
-    async def refresh(self, token: str) -> TokenPair:
+    async def refresh(self, token: str) -> TokenPair | None:
         claims = self._refresh_tokens.decode(token)
 
         if await self._users.get_by_id(claims.user_id) is None:
@@ -104,20 +104,17 @@ class AuthService:
             new_jti=new_jti,
             now=datetime.now(UTC),
         )
-        if not rotated:
-            raise UnauthorizedError("Invalid or expired refresh token.")
 
-        return pair
+        # A rejected rotation may have revoked the token family.
+        return pair if rotated else None
 
-    async def logout(self, token: str) -> None:
+    async def logout(self, token: str) -> bool:
         claims = self._refresh_tokens.decode(token)
-        revoked = await self._sessions.logout(
+        return await self._sessions.logout(
             claims.jti,
             user_id=claims.user_id,
             now=datetime.now(UTC),
         )
-        if not revoked:
-            raise UnauthorizedError("Invalid or expired refresh token.")
 
     async def get_current_user(self, token: str) -> User:
         user_id = self._tokens.decode(token)

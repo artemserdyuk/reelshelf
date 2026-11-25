@@ -26,3 +26,8 @@ dev:
 	$(MAKE) setup
 	$(MAKE) init-env
 	$(MAKE) run
+
+
+.PHONY: check-refresh
+check-refresh:
+	uv run --locked python scripts/check_refresh.py

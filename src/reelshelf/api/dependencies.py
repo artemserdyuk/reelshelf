@@ -9,8 +9,13 @@ from reelshelf.bootstrap import Container
 from reelshelf.db.session import Database
 from reelshelf.domain.entities import User
 from reelshelf.domain.errors import UnauthorizedError
-from reelshelf.domain.repositories import EntryRepository, UserRepository
+from reelshelf.domain.repositories import (
+    EntryRepository,
+    RefreshSessionRepository,
+    UserRepository,
+)
 from reelshelf.repositories.sql_entries import SqlEntryRepository
+from reelshelf.repositories.sql_refresh_sessions import SqlRefreshSessionRepository
 from reelshelf.repositories.sql_users import SqlUserRepository
 from reelshelf.services.auth import AuthService
 from reelshelf.services.entries import EntryService
@@ -45,16 +50,26 @@ async def get_entry_repository(session: DbSession) -> EntryRepository:
     return SqlEntryRepository(session)
 
 
+async def get_refresh_session_repository(
+    session: DbSession,
+) -> RefreshSessionRepository:
+    return SqlRefreshSessionRepository(session)
+
+
 async def get_auth_service(
     container: Annotated[Container, Depends(get_container)],
     users: Annotated[UserRepository, Depends(get_user_repository)],
+    sessions: Annotated[
+        RefreshSessionRepository,
+        Depends(get_refresh_session_repository),
+    ],
 ) -> AuthService:
     return AuthService(
         users=users,
         password_hasher=container.password_hasher,
         tokens=container.tokens,
         refresh_tokens=container.refresh_tokens,
-        sessions=container.refresh_sessions,
+        sessions=sessions,
         refresh_lifetime=container.refresh_lifetime,
     )
 
