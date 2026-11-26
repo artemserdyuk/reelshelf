@@ -14,10 +14,19 @@ check:
 	uv run --locked ruff check .
 	uv run --locked ruff format --check .
 	uv run --locked mypy src tests scripts
-	uv run --locked pytest --cov=reelshelf --cov-report=term-missing --cov-fail-under=80
+	$(MAKE) test
 
 test:
-	uv run --locked pytest --cov=reelshelf --cov-report=term-missing --cov-fail-under=80
+	bash scripts/test_with_postgres.sh --cov=reelshelf --cov-report=term-missing --cov-fail-under=80
+
+test-unit:
+	uv run --locked pytest -q tests/services
+
+test-sqlite:
+	uv run --locked pytest -q -m sqlite
+
+test-postgres:
+	bash scripts/test_with_postgres.sh -q -m postgres
 
 init-env:
 	uv run --locked python scripts/init_env.py

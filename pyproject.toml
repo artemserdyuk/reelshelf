@@ -41,6 +41,11 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "unit: service tests without external I/O",
+    "sqlite: integration tests using an isolated SQLite database",
+    "postgres: integration tests requiring a dedicated PostgreSQL database",
+]
 
 [tool.coverage.run]
 source = ["reelshelf"]
@@ -52,6 +57,7 @@ fail_under = 80
 
 [dependency-groups]
 dev = [
+    "aiosqlite>=0.22.1",
     "httpx2>=2.16.2",
     "mypy>=2.4.0",
     "pytest>=9.1.1",

@@ -1,0 +1,19 @@
+name: reelshelf-tests
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: reelshelf_test
+      POSTGRES_PASSWORD: test_only
+      POSTGRES_DB: reelshelf_test
+    ports:
+      # Let Docker choose an available port on the Mac.
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "reelshelf_test", "-d", "reelshelf_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
