@@ -44,3 +44,12 @@ check-refresh:
 .PHONY: inspect-sql
 inspect-sql:
 	RUN_QUERY_PLANS=1 bash scripts/test_with_postgres.sh -s -q tests/integration/test_query_plans.py
+
+
+.PHONY: build-image check-image
+
+build-image:
+	docker build --tag reelshelf:local .
+
+check-image: build-image
+	bash scripts/check_image.sh

@@ -1,0 +1,20 @@
+# Start with an empty build context.
+**
+
+# Project metadata and locked dependencies.
+!pyproject.toml
+!uv.lock
+!README.md
+
+# Application package.
+!src/
+!src/**
+
+# Alembic configuration and revision history.
+!alembic.ini
+!migrations/
+!migrations/**
+
+# Exclude generated Python files from the allowed directories.
+**/__pycache__/
+**/*.pyc
