@@ -1,25 +1,72 @@
 name: reelshelf-dev
 
+# Reuse the same application image and settings for migrations and the API.
+x-app: &app
+  image: reelshelf:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+  pull_policy: build
+  environment:
+    REELSHELF_ENVIRONMENT: development
+    REELSHELF_DATABASE_URL: postgresql+asyncpg://reelshelf:reelshelf_local_only@db:5432/reelshelf
+    REELSHELF_JWT_SECRET: "${REELSHELF_JWT_SECRET:-}"
+  volumes:
+    - signing_data:/var/lib/reelshelf
+
 services:
   db:
     image: postgres:16
-
     environment:
       POSTGRES_USER: reelshelf
       POSTGRES_PASSWORD: reelshelf_local_only
       POSTGRES_DB: reelshelf
-
     ports:
-      - "127.0.0.1:5433:5432"
-
+      - "127.0.0.1:${REELSHELF_DB_PORT:-5433}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "reelshelf", "-d", "reelshelf"]
       interval: 2s
       timeout: 3s
-      retries: 15
+      retries: 20
+
+  migrate:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "/app/compose_start.py", "alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    <<: *app
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    command:
+      - python
+      - /app/compose_start.py
+      - uvicorn
+      - reelshelf.main:create_app
+      - --factory
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+    ports:
+      - "127.0.0.1:${REELSHELF_API_PORT:-8000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/live', timeout=2).close()"
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
 
 volumes:
   pgdata:
+  signing_data:

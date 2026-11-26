@@ -39,6 +39,10 @@ RUN groupadd --gid 10001 reelshelf \
 COPY --from=builder /opt/venv /opt/venv
 COPY alembic.ini ./
 COPY migrations/ ./migrations/
+COPY scripts/compose_start.py ./compose_start.py
+
+# Prepare a private directory for the development signing key.
+RUN install -d -m 0700 -o 10001 -g 10001 /var/lib/reelshelf
 
 USER 10001:10001
 

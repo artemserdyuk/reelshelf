@@ -18,3 +18,7 @@
 # Exclude generated Python files from the allowed directories.
 **/__pycache__/
 **/*.pyc
+
+# Include the Compose startup helper.
+!scripts/
+!scripts/compose_start.py
