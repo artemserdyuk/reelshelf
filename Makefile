@@ -40,3 +40,7 @@ dev:
 .PHONY: check-refresh
 check-refresh:
 	uv run --locked python scripts/check_refresh.py
+
+.PHONY: inspect-sql
+inspect-sql:
+	RUN_QUERY_PLANS=1 bash scripts/test_with_postgres.sh -s -q tests/integration/test_query_plans.py
