@@ -48,6 +48,29 @@ Goal 8 replaces in-memory storage with PostgreSQL.
 - Make for the documented one-command startup.
 - Git for cloning the repository.
 
+## Run with Docker Compose
+
+From the repository root, start the development stack:
+
+```bash
+docker compose up --build -d
+```
+
+PostgreSQL starts first. The migration service applies pending Alembic
+revisions, then the API starts at http://127.0.0.1:8000.
+Open http://127.0.0.1:8000/docs for the interactive API documentation.
+
+```bash
+docker compose ps -a
+docker compose logs migrate
+docker compose logs -f api
+docker compose down
+```
+
+The development stack can start without a `.env` file. When no JWT secret
+is supplied, it creates a local signing key in a named volume. Database
+data and the generated key survive `docker compose down`.
+
 ## Local Configuration
 
 Run all commands from the repository root.
