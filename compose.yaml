@@ -9,6 +9,7 @@ x-app: &app
   pull_policy: build
   environment:
     REELSHELF_ENVIRONMENT: development
+    REELSHELF_LOG_LEVEL: "${REELSHELF_LOG_LEVEL:-INFO}"
     REELSHELF_DATABASE_URL: postgresql+asyncpg://reelshelf:reelshelf_local_only@db:5432/reelshelf
     REELSHELF_JWT_SECRET: "${REELSHELF_JWT_SECRET:-}"
   volumes:

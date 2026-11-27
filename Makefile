@@ -53,3 +53,8 @@ build-image:
 
 check-image: build-image
 	bash scripts/check_image.sh
+
+
+.PHONY: check-observability
+check-observability:
+	bash scripts/check_observability.sh

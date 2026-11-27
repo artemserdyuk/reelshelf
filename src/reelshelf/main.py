@@ -6,9 +6,11 @@ from fastapi import FastAPI
 
 from reelshelf.api.error_handlers import register_exception_handlers
 from reelshelf.api.health import router as health_router
+from reelshelf.api.request_logging import ReelShelfAPI
 from reelshelf.api.v1.router import router as api_v1_router
 from reelshelf.bootstrap import build_container
 from reelshelf.core.config import Settings
+from reelshelf.core.logging import configure_logging
 from reelshelf.db.session import build_database
 
 
@@ -27,8 +29,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     resolved_settings: Settings = settings if settings is not None else Settings()
+    configure_logging(resolved_settings.log_level)
 
-    app = FastAPI(
+    app = ReelShelfAPI(
         title=resolved_settings.app_name,
         version="0.1.0",
         description="A REST API for personal movie watchlists.",
